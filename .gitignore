@@ -1,5 +1,9 @@
 # Dados locais e resultados de reconstrução
-workspace/
+/workspace/*
+!/workspace/datasets/
+/workspace/datasets/*/recon*/
+/workspace/datasets/*/*.zip
+/workspace/datasets/*/grade.jpg
 
 # Python
 __pycache__/
