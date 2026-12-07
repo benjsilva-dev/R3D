@@ -1,0 +1,26 @@
+# Dados locais e resultados de reconstrução
+workspace/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+
+# Trabalho local de agentes e dados de entrada
+/agent/
+/inputs/
+
+# Logs e artefatos de ferramentas
+*.log
+.playwright-mcp/

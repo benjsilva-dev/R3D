@@ -1,0 +1,52 @@
+FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    POETRY_VERSION=2.4.0 \
+    POETRY_VIRTUALENVS_CREATE=true \
+    POETRY_VIRTUALENVS_PATH=/opt/poetry-venvs \
+    POETRY_NO_INTERACTION=1 \
+    POETRY_KEYRING_ENABLED=false \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    STREAMLIT_CLIENT_TOOLBAR_MODE=viewer \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        colmap \
+        libgl1 \
+        libglib2.0-0 \
+        libusb-1.0-0 \
+        libgomp1 \
+        unzip \
+        curl \
+    && curl --fail --location --show-error \
+        https://github.com/cdcseacave/openMVS/releases/download/v2.4.0/OpenMVS_Ubuntu_x64.zip \
+        --output /tmp/OpenMVS_Ubuntu_x64.zip \
+    && echo '7104ae1ddd6ca38fbca9e0e4a70b20af59e21e0b497eb7181c864fbf38ca8d00  /tmp/OpenMVS_Ubuntu_x64.zip' | sha256sum --check - \
+    && mkdir -p /opt/openmvs-2.4.0/bin \
+    && unzip -q /tmp/OpenMVS_Ubuntu_x64.zip InterfaceCOLMAP DensifyPointCloud -d /opt/openmvs-2.4.0/bin \
+    && chmod 0755 /opt/openmvs-2.4.0/bin/InterfaceCOLMAP /opt/openmvs-2.4.0/bin/DensifyPointCloud \
+    && rm -f /tmp/OpenMVS_Ubuntu_x64.zip \
+    && apt-get purge -y --auto-remove curl unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/opt/openmvs-2.4.0/bin:${PATH}"
+
+RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
+
+WORKDIR /workspace
+COPY . /workspace
+
+RUN cd /workspace/core \
+    && poetry sync --with ui,dev,vision
+
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+RUN groupadd --gid "${DEV_GID}" developer \
+    && useradd --uid "${DEV_UID}" --gid "${DEV_GID}" --create-home --shell /bin/bash developer \
+    && chown -R developer:developer /opt/poetry-venvs
+
+USER developer
+EXPOSE 8501
+CMD ["poetry", "-C", "/workspace/core", "run", "streamlit", "run", "/workspace/ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]

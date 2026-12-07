@@ -1,0 +1,36 @@
+services:
+  recon3d-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        DEV_UID: ${DEV_UID:-1000}
+        DEV_GID: ${DEV_GID:-1000}
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      STREAMLIT_CLIENT_TOOLBAR_MODE: "viewer"
+      POETRY_VIRTUALENVS_CREATE: "true"
+      POETRY_VIRTUALENVS_PATH: /opt/poetry-venvs
+      POETRY_NO_INTERACTION: "1"
+      POETRY_KEYRING_ENABLED: "false"
+      PYTHON_KEYRING_BACKEND: keyring.backends.null.Keyring
+      RECON3D_WORKSPACE: /workspace/workspace
+      RECON3D_MAX_IMPORT_GIB: ${RECON3D_MAX_IMPORT_GIB:-2}
+    init: true
+    command:
+      - poetry
+      - -C
+      - /workspace/core
+      - run
+      - streamlit
+      - run
+      - /workspace/ui/app.py
+      - --server.address
+      - 0.0.0.0
+      - --server.port
+      - "8501"

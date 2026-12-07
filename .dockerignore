@@ -1,0 +1,17 @@
+.git
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/*.egg-info
+**/build
+**/dist
+workspace
+.idea
+.vscode
+
+agent
+inputs
+.playwright-mcp
+*.log
