@@ -1,0 +1,32 @@
+[project]
+name = "recon3d"
+version = "0.1.0"
+description = "Núcleo independente para o Reconstrução 3D Lab"
+authors = [{ name = "Reconstrução 3D Lab contributors" }]
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = ["numpy>=2.2,<3", "scipy>=1.15,<2"]
+
+[tool.poetry]
+packages = [{ include = "recon3d", from = "src" }]
+
+[tool.poetry.group.ui.dependencies]
+streamlit = ">=1.45,<2"
+plotly = ">=6,<7"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.3,<9"
+
+[tool.poetry.group.vision]
+optional = true
+
+[tool.poetry.group.vision.dependencies]
+opencv-python-headless = ">=4.11,<5"
+open3d = ">=0.20,<0.21"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
